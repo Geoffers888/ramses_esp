@@ -15,12 +15,15 @@ jobs:
           REPO=IndaloTech/ramses_esp
           git clone --recursive https://github.com/$REPO.git . 
 
-
       - name: Configure Pinout & Build for ESP32
         run: |
           . /opt/esp/idf/export.sh
           sed -i 's/cmake_minimum_required(VERSION .*)/cmake_minimum_required(VERSION 3.16)/g' CMakeLists.txt
           sed -i '1i #define CC_HOST_ID SPI3_HOST' components/cc1101/cc1101.c
+          sed -i 's|#include "driver/usb_serial_jtag.h"|#include "driver/uart.h"|g' components/command/cmd.c
+          sed -i 's|usb_serial_jtag_driver_config_t.*|uart_config_t uart_cfg = {.baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE, .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE}; uart_param_config(UART_NUM_0, \&uart_cfg);|g' components/command/cmd.c
+          sed -i 's|usb_serial_jtag_driver_install(&[^)]*)|uart_driver_install(UART_NUM_0, 256, 0, 0, NULL, 0)|g' components/command/cmd.c
+          sed -i 's|usb_serial_jtag_read_bytes(|uart_read_bytes(UART_NUM_0, |g' components/command/cmd.c
           cat << 'EOF' > components/cc1101/Kconfig.projbuild
           menu "CC1101 Configuration"
               config CC_MOSI_GPIO
@@ -55,6 +58,8 @@ jobs:
           EOF
           idf.py set-target esp32
           idf.py build
+
+
 
 
 
