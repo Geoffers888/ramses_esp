@@ -39,9 +39,10 @@ jobs:
                       new_txt = re.sub(rf"\bdefault\s+{old}\b", f"default {new}", new_txt)
                   new_txt = re.sub(r"(?m)^(.*(?:gpio|pin|btn|button|led|io|num).*)\b11\b", r"\g<1>16", new_txt, flags=re.I)
                   if new_txt != txt:
-                      print("Patched:", path)
                       open(path, "w").write(new_txt)
-
+                  for i, line in enumerate(open(path), 1):
+                      if re.search(r"\b11\b", line):
+                          print(f"FOUND 11 in {path}:{i}: {line.strip()}")
           '
           cat << 'EOF' > partitions.csv
           # Name,   Type, SubType, Offset,  Size, Flags
@@ -92,7 +93,9 @@ jobs:
           endmenu
           EOF
           idf.py set-target esp32
+          grep "=11$" sdkconfig || true
           idf.py build
+
 
 
 
