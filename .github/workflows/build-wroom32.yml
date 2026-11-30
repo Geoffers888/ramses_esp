@@ -16,11 +16,11 @@ jobs:
           git clone --recursive https://github.com/$REPO.git . 
 
 
-
       - name: Configure Pinout & Build for ESP32
         run: |
           . /opt/esp/idf/export.sh
           sed -i 's/cmake_minimum_required(VERSION .*)/cmake_minimum_required(VERSION 3.16)/g' CMakeLists.txt
+          sed -i '1i #define CC_HOST_ID SPI3_HOST' components/cc1101/cc1101.c
           cat << 'EOF' > components/cc1101/Kconfig.projbuild
           menu "CC1101 Configuration"
               config CC_MOSI_GPIO
@@ -47,10 +47,16 @@ jobs:
                   int "CC1101 GDO2 GPIO"
                   range 0 39
                   default 21
+              config CC_LOG_LEVEL
+                  int "CC1101 Log Level"
+                  range 0 5
+                  default 3
           endmenu
           EOF
           idf.py set-target esp32
           idf.py build
+
+
 
 
       - name: Package Firmware
