@@ -33,10 +33,10 @@ jobs:
           for path in glob.glob("main/**/*", recursive=True) + glob.glob("components/**/*", recursive=True):
               if path.endswith((".c", ".h", ".projbuild", "Kconfig")):
                   txt = open(path).read()
-                  new_txt = re.sub(r"\bGPIO_NUM_6\b", "GPIO_NUM_2", txt)
-                  new_txt = re.sub(r"\bGPIO_NUM_7\b", "GPIO_NUM_0", new_txt)
-                  new_txt = re.sub(r"default\s+6\b", "default 2", new_txt)
-                  new_txt = re.sub(r"default\s+7\b", "default 0", new_txt)
+                  new_txt = txt
+                  for old, new in [("6", "2"), ("7", "0"), ("8", "2"), ("9", "0"), ("10", "4"), ("11", "16")]:
+                      new_txt = re.sub(rf"\bGPIO_NUM_{old}\b", f"GPIO_NUM_{new}", new_txt)
+                      new_txt = re.sub(rf"default\s+{old}\b", f"default {new}", new_txt)
                   if new_txt != txt:
                       open(path, "w").write(new_txt)
           '
