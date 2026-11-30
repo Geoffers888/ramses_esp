@@ -18,6 +18,7 @@ jobs:
 
       - name: Configure Pinout & Build for ESP32
         run: |
+          . /opt/esp/idf/export.sh
           echo "CONFIG_CC1101_SCK_GPIO=18" >> sdkconfig.defaults
           echo "CONFIG_CC1101_MISO_GPIO=19" >> sdkconfig.defaults
           echo "CONFIG_CC1101_MOSI_GPIO=23" >> sdkconfig.defaults
@@ -26,6 +27,8 @@ jobs:
           echo "CONFIG_CC1101_GDO2_GPIO=21" >> sdkconfig.defaults
           idf.py set-target esp32
           idf.py build
+
+
 
       - name: Package Firmware
         run: |
