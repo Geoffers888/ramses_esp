@@ -20,6 +20,7 @@ jobs:
       - name: Configure Pinout & Build for ESP32
         run: |
           . /opt/esp/idf/export.sh
+          sed -i 's/cmake_minimum_required(VERSION .*)/cmake_minimum_required(VERSION 3.16)/g' CMakeLists.txt
           cat << 'EOF' > components/cc1101/Kconfig.projbuild
           menu "CC1101 Configuration"
               config CC_MOSI_GPIO
@@ -50,6 +51,7 @@ jobs:
           EOF
           idf.py set-target esp32
           idf.py build
+
 
       - name: Package Firmware
         run: |
