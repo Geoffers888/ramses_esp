@@ -12,8 +12,8 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           rm -rf ./* ./.[!.]* 2>/dev/null || true
-          $REPO=IndaloTech/ramses_esp
-          git clone --recursive https://github.com/$REPO 
+          REPO=IndaloTech/ramses_esp
+          git clone --recursive https://github.com/$REPO.git . 
 
 
 
