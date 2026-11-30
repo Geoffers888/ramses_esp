@@ -37,6 +37,7 @@ jobs:
                   for old, new in [("6", "2"), ("7", "0"), ("8", "2"), ("9", "0"), ("10", "4"), ("11", "16")]:
                       new_txt = re.sub(rf"\bGPIO_NUM_{old}\b", f"GPIO_NUM_{new}", new_txt)
                       new_txt = re.sub(rf"default\s+{old}\b", f"default {new}", new_txt)
+                  new_txt = re.sub(r"(gpio|pin|GPIO|PIN|BUTTON|LED)([^;\n]*?)\b11\b", r"\g<1>\g<2>16", new_txt)
                   if new_txt != txt:
                       open(path, "w").write(new_txt)
           '
