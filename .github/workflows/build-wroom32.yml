@@ -36,10 +36,12 @@ jobs:
                   new_txt = txt
                   for old, new in [("6", "2"), ("7", "0"), ("8", "2"), ("9", "0"), ("10", "4"), ("11", "16")]:
                       new_txt = re.sub(rf"\bGPIO_NUM_{old}\b", f"GPIO_NUM_{new}", new_txt)
-                      new_txt = re.sub(rf"default\s+{old}\b", f"default {new}", new_txt)
-                  new_txt = re.sub(r"(gpio|pin|GPIO|PIN|BUTTON|LED)([^;\n]*?)\b11\b", r"\g<1>\g<2>16", new_txt)
+                      new_txt = re.sub(rf"\bdefault\s+{old}\b", f"default {new}", new_txt)
+                  new_txt = re.sub(r"(?m)^(.*(?:gpio|pin|btn|button|led|io|num).*)\b11\b", r"\g<1>16", new_txt, flags=re.I)
                   if new_txt != txt:
+                      print("Patched:", path)
                       open(path, "w").write(new_txt)
+
           '
           cat << 'EOF' > partitions.csv
           # Name,   Type, SubType, Offset,  Size, Flags
