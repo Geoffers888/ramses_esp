@@ -10,8 +10,11 @@ jobs:
     steps:
       - name: Clone repository
         run: |
+          git config --global --add safe.directory '*'
+          rm -rf ./* ./.[!.]* 2>/dev/null || true
           git clone --recursive "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
           git checkout "$GITHUB_SHA"
+
 
       - name: Configure Pinout & Build for ESP32
         run: |
