@@ -30,10 +30,20 @@ jobs:
           s = s.replace("usb_serial_jtag_read_bytes(", "uart_read_bytes(UART_NUM_0, ")
           open(p, "w").write(s)
           '
+          cat << 'EOF' > partitions.csv
+          # Name,   Type, SubType, Offset,  Size, Flags
+          nvs,      data, nvs,     0x9000,  0x4000,
+          otadata,  data, ota,     0xd000,  0x2000,
+          phy_init, data, phy,     0xf000,  0x1000,
+          ota_0,    app,  ota_0,   0x10000, 0x1D0000,
+          ota_1,    app,  ota_1,   0x1E0000,0x1D0000,
+          spiffs,   data, spiffs,  0x3B0000,0x50000,
+          EOF
           cat << 'EOF' > sdkconfig.defaults
           CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
           CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
-          CONFIG_PARTITION_TABLE_TWO_OTA=y
+          CONFIG_PARTITION_TABLE_CUSTOM=y
+          CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
           CONFIG_LOG_MASTER_LEVEL=y
           EOF
           cat << 'EOF' > components/cc1101/Kconfig.projbuild
@@ -70,6 +80,7 @@ jobs:
           EOF
           idf.py set-target esp32
           idf.py build
+
 
 
 
