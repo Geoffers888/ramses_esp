@@ -5,12 +5,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v5.3.1
     steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+      - name: Clone repository
+        run: |
+          git clone --recursive "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git checkout "$GITHUB_SHA"
 
-      - name: Set Pinout in sdkconfig.defaults
+      - name: Configure Pinout & Build for ESP32
         run: |
           echo "CONFIG_CC1101_SCK_GPIO=18" >> sdkconfig.defaults
           echo "CONFIG_CC1101_MISO_GPIO=19" >> sdkconfig.defaults
@@ -18,17 +21,17 @@ jobs:
           echo "CONFIG_CC1101_CSN_GPIO=5" >> sdkconfig.defaults
           echo "CONFIG_CC1101_GDO0_GPIO=22" >> sdkconfig.defaults
           echo "CONFIG_CC1101_GDO2_GPIO=21" >> sdkconfig.defaults
+          idf.py set-target esp32
+          idf.py build
 
-      - uses: espressif/esp-idf-ci-action@v1
-        with:
-          esp_idf_version: v5.3.1
-          target: esp32
-          command: idf.py set-target esp32 && idf.py build
+      - name: Package Firmware
+        run: |
+          mkdir -p firmware_output
+          cp build/bootloader/bootloader.bin firmware_output/
+          cp build/partition_table/partition-table.bin firmware_output/
+          cp build/ramses_esp.bin firmware_output/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ramses_esp32_wroom
-          path: |
-            build/bootloader/bootloader.bin
-            build/partition_table/partition-table.bin
-            build/ramses_esp.bin
+          path: firmware_output/
