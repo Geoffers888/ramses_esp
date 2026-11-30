@@ -34,15 +34,12 @@ jobs:
               if path.endswith((".c", ".h", ".projbuild", "Kconfig")):
                   txt = open(path).read()
                   new_txt = txt
-                  for old, new in [("6", "2"), ("7", "0"), ("8", "2"), ("9", "0"), ("10", "4"), ("11", "16")]:
+                  for old, new in [("6", "2"), ("7", "0"), ("8", "25"), ("9", "26"), ("10", "27"), ("11", "32")]:
                       new_txt = re.sub(rf"\bGPIO_NUM_{old}\b", f"GPIO_NUM_{new}", new_txt)
                       new_txt = re.sub(rf"\bdefault\s+{old}\b", f"default {new}", new_txt)
-                  new_txt = re.sub(r"(?m)^(.*(?:gpio|pin|btn|button|led|io|num).*)\b11\b", r"\g<1>16", new_txt, flags=re.I)
+                  new_txt = re.sub(r"range\s+0\s+11\b", "range 0 39", new_txt)
                   if new_txt != txt:
                       open(path, "w").write(new_txt)
-                  for i, line in enumerate(open(path), 1):
-                      if re.search(r"\b11\b", line):
-                          print(f"FOUND 11 in {path}:{i}: {line.strip()}")
           '
           cat << 'EOF' > partitions.csv
           # Name,   Type, SubType, Offset,  Size, Flags
@@ -93,8 +90,8 @@ jobs:
           endmenu
           EOF
           idf.py set-target esp32
-          grep "=11$" sdkconfig || true
           idf.py build
+
 
 
 
