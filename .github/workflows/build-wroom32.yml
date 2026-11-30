@@ -34,6 +34,7 @@ jobs:
           CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
           CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
           CONFIG_PARTITION_TABLE_TWO_OTA=y
+          CONFIG_LOG_MASTER_LEVEL=y
           EOF
           cat << 'EOF' > components/cc1101/Kconfig.projbuild
           menu "CC1101 Configuration"
