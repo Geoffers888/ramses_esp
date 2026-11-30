@@ -8,12 +8,11 @@ jobs:
     container:
       image: espressif/idf:v5.3.1
     steps:
-      - name: Clone repository
+      - name: Clone IndaloTech ramses_esp
         run: |
           git config --global --add safe.directory '*'
           rm -rf ./* ./.[!.]* 2>/dev/null || true
-          git clone --recursive "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-          git checkout "$GITHUB_SHA"
+          git clone --recursive "https://github.com" .
 
       - name: Configure Pinout & Build for ESP32
         run: |
@@ -49,17 +48,12 @@ jobs:
           idf.py set-target esp32
           idf.py build
 
-
-
-
-
-
       - name: Package Firmware
         run: |
           mkdir -p firmware_output
           cp build/bootloader/bootloader.bin firmware_output/
           cp build/partition_table/partition-table.bin firmware_output/
-          cp build/ramses_esp.bin firmware_output/
+          cp build/*.bin firmware_output/
 
       - uses: actions/upload-artifact@v5
         with:
