@@ -12,7 +12,9 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           rm -rf ./* ./.[!.]* 2>/dev/null || true
-          git clone --recursive "https://github.com" .
+          REPO="IndaloTech/ramses_esp"
+          git clone --recursive "https://github.com{REPO}.git" .
+
 
       - name: Configure Pinout & Build for ESP32
         run: |
