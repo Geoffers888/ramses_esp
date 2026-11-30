@@ -15,21 +15,41 @@ jobs:
           git clone --recursive "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
           git checkout "$GITHUB_SHA"
 
-
       - name: Configure Pinout & Build for ESP32
         run: |
           . /opt/esp/idf/export.sh
-          sed -i 's/range 0 0/range 0 39/g' components/cc1101/Kconfig.projbuild
-          cat << 'EOF' >> sdkconfig.defaults
-          CONFIG_CC_SCK_GPIO=18
-          CONFIG_CC_MISO_GPIO=19
-          CONFIG_CC_MOSI_GPIO=23
-          CONFIG_CC_CSN_GPIO=5
-          CONFIG_CC_GDO0_GPIO=22
-          CONFIG_CC_GDO2_GPIO=21
+          cat << 'EOF' > components/cc1101/Kconfig.projbuild
+          menu "CC1101 Configuration"
+              config CC_MOSI_GPIO
+                  int "CC1101 MOSI GPIO"
+                  range 0 39
+                  default 23
+              config CC_SCK_GPIO
+                  int "CC1101 SCK GPIO"
+                  range 0 39
+                  default 18
+              config CC_MISO_GPIO
+                  int "CC1101 MISO GPIO"
+                  range 0 39
+                  default 19
+              config CC_CSN_GPIO
+                  int "CC1101 CSN GPIO"
+                  range 0 39
+                  default 5
+              config CC_GDO0_GPIO
+                  int "CC1101 GDO0 GPIO"
+                  range 0 39
+                  default 22
+              config CC_GDO2_GPIO
+                  int "CC1101 GDO2 GPIO"
+                  range 0 39
+                  default 21
+          endmenu
           EOF
           idf.py set-target esp32
           idf.py build
+
+
 
 
 
